@@ -30,7 +30,6 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       INFRASTRUCTURE_PROVENANCE_TOKEN: ${{ secrets.INFRASTRUCTURE_PROVENANCE_TOKEN }}
       INFRASTRUCTURE_PROVENANCE_PATH: ${{ github.workspace }}/infrastructure-provenance
-      TF_BACKEND_BUCKET: ${{ env.TEST_HARNESS_ACCOUNT_ID || '123456789012' }}-test-deployments
 
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +51,10 @@ jobs:
         run: |
           echo "REAL_TERRAFORM=$(which terraform)" >> $GITHUB_ENV
           echo "${{ github.workspace }}/scripts" >> $GITHUB_PATH
+          # Set normalized state location env vars for mock_apply_and_upload.py
+          TEST_ACCOUNT_ID="${TEST_HARNESS_ACCOUNT_ID:-123456789012}"
+          TEST_BUCKET="${TEST_ACCOUNT_ID}-test-deployments"
+          echo "TF_BACKEND_BUCKET=${TEST_BUCKET}" >> $GITHUB_ENV
 
       - name: Terraform Init
         env:
