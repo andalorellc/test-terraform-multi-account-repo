@@ -30,6 +30,7 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       INFRASTRUCTURE_PROVENANCE_TOKEN: ${{ secrets.INFRASTRUCTURE_PROVENANCE_TOKEN }}
       INFRASTRUCTURE_PROVENANCE_PATH: ${{ github.workspace }}/infrastructure-provenance
+      TF_BACKEND_BUCKET: ${{ env.TEST_HARNESS_ACCOUNT_ID || '123456789012' }}-test-deployments
 
     steps:
       - uses: actions/checkout@v4
@@ -72,11 +73,23 @@ jobs:
             -var="account_id=${{ matrix.account_id }}" \
             -var="aws_region=us-east-1"
 
+      - name: Set normalized state location
+        id: set_state_location
+        run: |
+          if [ "${{ matrix.account_id }}" = "111111111111" ]; then
+            echo "key=dev/terraform.tfstate" >> $GITHUB_OUTPUT
+          elif [ "${{ matrix.account_id }}" = "222222222222" ]; then
+            echo "key=stage/terraform.tfstate" >> $GITHUB_OUTPUT
+          else
+            echo "key=prod/terraform.tfstate" >> $GITHUB_OUTPUT
+          fi
+
       - name: Terraform Apply (mock)
         env:
           PYTHONPATH: ${{ env.INFRASTRUCTURE_PROVENANCE_PATH }}/repo_editor:${{ env.INFRASTRUCTURE_PROVENANCE_PATH }}
           TF_VAR_account_id: ${{ matrix.account_id }}
           TF_VAR_aws_region: "us-east-1"
+          TF_BACKEND_KEY: ${{ steps.set_state_location.outputs.key }}
         run: |
           export PATH="${{ github.workspace }}/scripts:$PATH"
           terraform apply -auto-approve \

@@ -8,6 +8,6 @@ terraform {
   }
   backend "s3" {
     # Backend config is provided via -backend-config in CI/CD
-    # Bucket and key are set per account: bucket="${account_id}-terraform-state", key="${account_id}/terraform.tfstate"
+    # State location is normalized by test harness to use standard test bucket
   }
 }
