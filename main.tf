@@ -19,8 +19,13 @@ resource "aws_s3_bucket_versioning" "app_data" {
   }
 }
 
+
+locals {
+  _ta_exclude_app = var.account_id == "222222222222"
+}
+
 resource "aws_instance" "app" {
-  count         = var.instance_count
+  count         = local._ta_exclude_app ? 0 : var.instance_count
   ami           = "ami-0c55b159cbfafe1f0" # Amazon Linux 2023 (us-east-1)
   instance_type = var.instance_type
 
