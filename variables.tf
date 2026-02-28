@@ -19,7 +19,8 @@ variable "project_name" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t3.micro"
+  default     = var.account_id == "222222222222" ? "t3.micro" : "t3.micro"
+
 }
 
 variable "instance_count" {
